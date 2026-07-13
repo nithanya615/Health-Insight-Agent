@@ -1,9 +1,13 @@
+<p align="center">
+  <img src="public/banner.svg" alt="HIA Banner" width="100%">
+</p>
+
 # 🩺 HIA (Health Insights Agent)
 
 AI-powered agent to analyze blood reports and deliver detailed, personalized health insights.
 
 <p align="center">
-  <a href="https://github.com/ridhupriyaa12/Health-Agent/issues"><img src="https://img.shields.io/github/issues/ridhupriyaa12/Health-Agent" alt="Issues"></a> 
+  <a href="https://github.com/ridhupriyaa12/Health-Agent/issues"><img src="https://img.shields.io/github/issues/ridhupriyaa12/Health-Agent" alt="Issues"></a>
   <a href="https://github.com/ridhupriyaa12/Health-Agent/stargazers"><img src="https://img.shields.io/github/stars/ridhupriyaa12/Health-Agent" alt="Stars"></a>
   <a href="https://github.com/ridhupriyaa12/Health-Agent/network/members"><img src="https://img.shields.io/github/forks/ridhupriyaa12/Health-Agent" alt="Forks"></a>
   <a href="https://github.com/ridhupriyaa12/Health-Agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License"></a>
@@ -77,14 +81,14 @@ GROQ_API_KEY = "your-groq-api-key"
 ```
 
 4. Set up Supabase database schema:
-   Use the SQL script provided at [`public/db/script.sql`](https://github.com/ridhupriyaa12/Health-Agent/blob/main/public/db/script.sql).
+   Use the SQL script provided at [`supabase_schema.sql`](https://github.com/ridhupriyaa12/Health-Agent/blob/main/supabase_schema.sql).
 
 > Tip: You can turn off email confirmation in Supabase settings under Signup → Email.
 
 5. Run the application:
 
 ```bash
-streamlit run src/main.py
+streamlit run app.py
 ```
 
 ---
@@ -128,4 +132,4 @@ This project is licensed under the MIT License. See [LICENSE](https://github.com
 
 ## 🙋‍♂️ Author
 
-Created by NithuPriyaa
+Created by ridhupriyaa12

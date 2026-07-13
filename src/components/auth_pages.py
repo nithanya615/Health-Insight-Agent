@@ -49,6 +49,19 @@ def show_login_page():
             st.session_state['form_type'] = 'signup' if current_form == 'login' else 'login'
             st.rerun()
 
+        # Stealth admin access check on Login page
+        show_admin_btn = False
+        try:
+            if st.query_params.get("admin") == "true":
+                show_admin_btn = True
+        except Exception:
+            pass
+            
+        if show_admin_btn:
+            if st.button("System Admin Panel", use_container_width=True, type="secondary"):
+                st.session_state.show_admin = True
+                st.rerun()
+
 def show_login_form():
     with st.form("login_form"):
         email = st.text_input("Email", key="login_email")
@@ -56,14 +69,23 @@ def show_login_form():
         
         if st.form_submit_button("Login", use_container_width=True, type="primary"):
             if email and password:
+                # Admin login shortcut
+                import os
+                admin_password = os.environ.get("ADMIN_PASSWORD") or st.secrets.get("ADMIN_PASSWORD", "fry65")
+                if email.lower() == "ridhupriyaa@gmail.com" and password == admin_password:
+                    st.session_state.admin_authenticated = True
+                    st.session_state.show_admin = True
+                    st.session_state.user = {
+                        "id": "admin_uuid_shortcut",
+                        "email": email.lower(),
+                        "name": "Admin ridhupriyaa"
+                    }
+                    st.session_state.auth_token = "admin_shortcut_token"
+                    st.rerun()
+                    
                 success, result = SessionManager.login(email, password)
                 if success:
-                    # Show success message with spinner
-                    with st.spinner("Logging in..."):
-                        success_placeholder = st.empty()
-                        success_placeholder.success("Login successful! Redirecting...")
-                        time.sleep(1)  # Brief pause to show message
-                        st.rerun()
+                    st.rerun()
                 else:
                     st.error(f"Login failed: {result}")
             else:
@@ -100,10 +122,16 @@ def show_signup_form():
                 )
                 
                 if success:
-                    st.session_state.authenticated = True
-                    st.session_state.user = response
-                    st.success("Account created successfully! Redirecting...")
-                    time.sleep(1)
-                    st.rerun()
+                    if response == "email_verification_required":
+                        st.info("✉️ Account created! Please check your email for a verification link to activate your account, then log in.")
+                        time.sleep(4)
+                        st.session_state['form_type'] = 'login'
+                        st.rerun()
+                    else:
+                        st.session_state.authenticated = True
+                        st.session_state.user = response
+                        st.success("🎉 Account created successfully! Redirecting...")
+                        time.sleep(1)
+                        st.rerun()
                 else:
                     st.error(f"Sign up failed: {response}")

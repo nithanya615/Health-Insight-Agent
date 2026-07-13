@@ -5,13 +5,20 @@ from config.app_config import ANALYSIS_DAILY_LIMIT
 
 def show_sidebar():
     with st.sidebar:
-        st.title("💬 Chat Sessions")
+        st.title("Chat Sessions")
         
-        if st.button("+ New Analysis Session", use_container_width=True):
+        new_sess_title = st.text_input("New Analysis Name", placeholder="e.g. June Biomarkers", label_visibility="collapsed", key="sidebar_new_sess_title")
+        if st.button("New Analysis Session", use_container_width=True, type="primary"):
+            st.session_state.show_admin = False
             if st.session_state.user and 'id' in st.session_state.user:
-                success, session = SessionManager.create_chat_session()
+                title = new_sess_title.strip() if new_sess_title.strip() else "New Analysis"
+                success, session = st.session_state.auth_service.create_session(
+                    st.session_state.user['id'],
+                    title=title
+                )
                 if success:
                     st.session_state.current_session = session
+                    # Clear query params or force rerun to update sidebar input
                     st.rerun()
                 else:
                     st.error("Failed to create session")
@@ -21,10 +28,11 @@ def show_sidebar():
                 st.rerun()
 
         # Add analysis counter
-        if 'analysis_count' not in st.session_state:
-            st.session_state.analysis_count = 0
+        analysis_count = 0
+        if 'user_state' in st.session_state:
+            analysis_count = st.session_state.user_state.get('analysis_count', 0)
         
-        remaining = ANALYSIS_DAILY_LIMIT - st.session_state.analysis_count
+        remaining = ANALYSIS_DAILY_LIMIT - analysis_count
         st.markdown(
             f"""
             <div style='
@@ -51,9 +59,28 @@ def show_sidebar():
         st.markdown("---")
         show_session_list()
         
+        # Stealth Admin Panel access check
+        show_admin_btn = False
+        try:
+            if st.query_params.get("admin") == "true":
+                show_admin_btn = True
+        except Exception:
+            pass
+            
+        if st.session_state.user and st.session_state.user.get('email', '').startswith('ridhupriya'):
+            show_admin_btn = True
+            
+        if show_admin_btn:
+            st.markdown("---")
+            if st.button("Admin Panel", use_container_width=True):
+                st.session_state.show_admin = True
+                st.session_state.current_session = None
+                st.rerun()
+            
         # Logout button
         st.markdown("---")
         if st.button("Logout", use_container_width=True):
+            st.session_state.show_admin = False
             SessionManager.logout()
             st.rerun()
         
@@ -92,12 +119,13 @@ def render_session_item(session):
         title_col, delete_col = st.columns([4, 1])
         
         with title_col:
-            if st.button(f"📝 {session['title']}", key=f"session_{session_id}", use_container_width=True):
+            if st.button(session['title'], key=f"session_{session_id}", use_container_width=True):
+                st.session_state.show_admin = False
                 st.session_state.current_session = session
                 st.rerun()
         
         with delete_col:
-            if st.button("🗑️", key=f"delete_{session_id}", help="Delete this session"):
+            if st.button("X", key=f"delete_{session_id}", help="Delete this session"):
                 if st.session_state.delete_confirmation == session_id:
                     st.session_state.delete_confirmation = None
                 else:

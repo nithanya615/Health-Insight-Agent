@@ -163,7 +163,7 @@ class ModelManager:
     MODEL_CONFIG = {
         ModelTier.PRIMARY: {
             "provider": "groq",
-            "model": "meta-llama/llama-4-maverick-17b-128e-instruct",
+            "model": "llama-3.3-70b-versatile",
             "max_tokens": 2000,
             "temperature": 0.7
         },

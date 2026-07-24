@@ -1,3 +1,4 @@
+ 
 <p align="center">
   <img src="public/banner.svg" alt="HIA Banner" width="100%">
 </p>
@@ -15,9 +16,9 @@ AI-powered agent to analyze blood reports and deliver detailed, personalized hea
 
 <p align="center">
   <a href="https://github.com/ridhupriyaa12/Health-Agent"><img src="https://raw.githubusercontent.com/ridhupriyaa12/Health-Agent/main/public/HIA_demo.gif" alt="Usage Demo"></a>
-</p>
+</p> 
 
----
+---  
 
 ## 🌟 Features
 
@@ -133,3 +134,4 @@ This project is licensed under the MIT License. See [LICENSE](https://github.com
 ## 🙋‍♂️ Author
 
 Created by ridhupriyaa12
+
